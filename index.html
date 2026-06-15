@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SysMonitor Pro | Monitoramento Completo do Sistema</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, 'Segoe UI', 'SF Pro Text', 'Helvetica Neue', system-ui, BlinkMacSystemFont, Roboto, sans-serif;
+            background: linear-gradient(145deg, #eef2f7 0%, #e0e6ed 100%);
+            min-height: 100vh;
+            padding: 24px 20px;
+        }
+
+        .app-container {
+            max-width: 620px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0b2b44 0%, #123e5e 100%);
+            padding: 28px 24px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 13px;
+            opacity: 0.8;
+            margin-top: 6px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 28px;
+            margin: 18px 18px 20px 18px;
+            padding: 20px 22px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+            border: 0.5px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .card h2 {
+            font-size: 19px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #0f2b3d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 4px solid #1e6fdf;
+            padding-left: 14px;
+        }
+
+        /* Grid de métricas */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .metric-card {
+            background: #f5f9ff;
+            border-radius: 24px;
+            padding: 14px 10px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #5a6874;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1e4663;
+        }
+
+        .metric-unit {
+            font-size: 12px;
+            font-weight: 500;
+            color: #7b8a9b;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            border-radius: 60px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 60px;
+            transition: width 0.3s ease;
+        }
+
+        .fill-blue { background: linear-gradient(90deg, #1e6fdf, #3b82f6); }
+        .fill-green { background: linear-gradient(90deg, #10b981, #34d399); }
+        .fill-orange { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .fill-red { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .fill-purple { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+
+        .status-badge {
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-area {
+            background: #eef3fc;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 60px;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: white;
+            color: #1f6392;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .action-btn:active { transform: scale(0.97); }
+
+        .btn-primary { background: #1e6fdf; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-purple { background: #8b5cf6; color: white; }
+        .btn-teal { background: #14b8a6; color: white; }
+
+        .log-box {
+            background: #0f172ad9;
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            padding: 14px;
+            font-family: 'SF Mono', monospace;
+            font-size: 11px;
+            color: #e2e8f0;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 12px;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 0.5px solid rgba(255,255,255,0.08);
+        }
+
+        .log-time {
+            color: #94a3b8;
+            margin-right: 10px;
+        }
+
+        .warning-text { color: #fbbf24; }
+        .critical-text { color: #f87171; }
+
+        footer {
+            text-align: center;
+            padding: 16px 20px 24px;
+            font-size: 11px;
+            color: #5d6e85;
+            background: rgba(255,255,255,0.5);
+            border-top: 0.5px solid rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>🖥️ SysMonitor Pro</h1>
+        <p>Temperatura | Rede | Disco | Diagnóstico interno em tempo real</p>
+    </div>
+
+    <!-- Temperatura e CPU -->
+    <div class="card">
+        <h2>🌡️ Temperatura & Processador</h2>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">CPU Temp</div><div class="metric-value" id="cpuTemp">45<span class="metric-unit">°C</span></div><div class="progress-bar-bg"><div class="progress-fill fill-orange" id="tempBar" style="width:45%"></div></div></div>
+            <div class="metric-card"><div class="metric-label">CPU Uso</div><div class="metric-value" id="cpuUsage">23<span class="metric-unit">%</span></div><div class="progress-bar-bg"><div class="progress-fill fill-blue" id="cpuUsageBar" style="width:23%"></div></div></div>
+            <div class="metric-card"><div class="metric-label">Fan RPM</div><div class="metric-value" id="fanRpm">2100<span class="metric-unit"></span></div></div>
+        </div>
+        <div class="status-area">
+            <span>🔆 Status Térmico</span>
+            <span class="status-badge" id="tempStatus">🌿 Normal</span>
+        </div>
+    </div>
+
+    <!-- Rede e Internet -->
+    <div class="card">
+        <h2>🌐 Rede & Conectividade</h2>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Download</div><div class="metric-value" id="netDown">0<span class="metric-unit">Mbps</span></div></div>
+            <div class="metric-card"><div class="metric-label">Upload</div><div class="metric-value" id="netUp">0<span class="metric-unit">Mbps</span></div></div>
+            <div class="metric-card"><div class="metric-label">Latência</div><div class="metric-value" id="ping">24<span class="metric-unit">ms</span></div></div>
+        </div>
+        <div class="status-area">
+            <span>📡 Conexão</span>
+            <span class="status-badge" id="internetStatus">✅ Conectado</span>
+        </div>
+        <div style="margin-top: 10px; font-size: 13px; color:#4b5563;" id="networkDetail">IP: 192.168.1.100 | Gateway ativo</div>
+    </div>
+
+    <!-- Disco / Armazenamento -->
+    <div class="card">
+        <h2>💾 Armazenamento</h2>
+        <div class="metrics-grid">
+            <div class="metric-card"><div class="metric-label">Usado</div><div class="metric-value" id="diskUsed">320<span class="metric-unit">GB</span></div></div>
+            <div class="metric-card"><div class="metric-label">Livre</div><div class="metric-value" id="diskFree">180<span class="metric-unit">GB</span></div></div>
+            <div class="metric-card"><div class="metric-label">Total</div><div class="metric-value">500<span class="metric-unit">GB</span></div></div>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-fill fill-purple" id="diskBar" style="width:64%"></div></div>
+        <div class="status-area">
+            <span>📀 Saúde do Disco</span>
+            <span class="status-badge" id="diskHealth">✅ Saudável</span>
+        </div>
+    </div>
+
+    <!-- Botões de diagnóstico e funções internas -->
+    <div class="card">
+        <h2>⚙️ Diagnóstico & Ações</h2>
+        <div class="button-group">
+            <button class="action-btn btn-primary" id="btnCheckTemp">🌡️ Verificar Superaquecimento</button>
+            <button class="action-btn btn-teal" id="btnTestInternet">📡 Testar Conexão com Internet</button>
+            <button class="action-btn btn-warning" id="btnCleanMem">🧹 Limpeza de Cache RAM</button>
+            <button class="action-btn btn-success" id="btnOptimize">⚡ Otimizar Sistema</button>
+            <button class="action-btn btn-danger" id="btnFullDiagnostic">🔬 Diagnóstico Completo</button>
+        </div>
+    </div>
+
+    <!-- Logs de eventos -->
+    <div class="card">
+        <h2>📋 Central de Eventos</h2>
+        <div class="log-box" id="logArea">
+            <div class="log-entry"><span class="log-time">[●]</span> SysMonitor Pro inicializado</div>
+            <div class="log-entry"><span class="log-time">[✓]</span> Sensores térmicos e rede ativos</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+            <button id="btnClearLog" style="background: none; border: none; font-size: 12px; color: #3b82f6; cursor: pointer;">🗑️ Limpar logs</button>
+        </div>
+    </div>
+    <footer>SysMonitor Pro • Monitoramento em tempo real • Simulação avançada de hardware</footer>
+</div>
+
+<script>
+    // ==================== ESTADO DO SISTEMA (Simulação realista) ====================
+    let system = {
+        cpu: { temp: 45, usage: 23, fan: 2100 },
+        network: { downMbps: 58, upMbps: 22, ping: 24, connected: true, ip: "192.168.1.100" },
+        disk: { total: 500, used: 320, free: 180 }
+    };
+
+    // Elementos DOM
+    const cpuTempSpan = document.getElementById('cpuTemp');
+    const tempBar = document.getElementById('tempBar');
+    const cpuUsageSpan = document.getElementById('cpuUsage');
+    const cpuUsageBar = document.getElementById('cpuUsageBar');
+    const fanSpan = document.getElementById('fanRpm');
+    const tempStatusSpan = document.getElementById('tempStatus');
+    
+    const netDownSpan = document.getElementById('netDown');
+    const netUpSpan = document.getElementById('netUp');
+    const pingSpan = document.getElementById('ping');
+    const internetStatusSpan = document.getElementById('internetStatus');
+    const networkDetailSpan = document.getElementById('networkDetail');
+    
+    const diskUsedSpan = document.getElementById('diskUsed');
+    const diskFreeSpan = document.getElementById('diskFree');
+    const diskBar = document.getElementById('diskBar');
+    const diskHealthSpan = document.getElementById('diskHealth');
+    
+    const logContainer = document.getElementById('logArea');
+    
+    // ==================== FUNÇÕES DE LOG ====================
+    function addLog(msg, type = 'info') {
+        const now = new Date();
+        const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second:'2-digit' });
+        let emoji = '';
+        if (type === 'success') emoji = '✅';
+        else if (type === 'warning') emoji = '⚠️';
+        else if (type === 'danger') emoji = '🔴';
+        else emoji = 'ℹ️';
+        const logDiv = document.createElement('div');
+        logDiv.className = 'log-entry';
+        logDiv.innerHTML = `<span class="log-time">[${time}]</span> ${emoji} ${msg}`;
+        logContainer.appendChild(logDiv);
+        logContainer.scrollTop = logContainer.scrollHeight;
+        while (logContainer.children.length > 100) logContainer.removeChild(logContainer.firstChild);
+    }
+    
+    function clearLogs() {
+        while (logContainer.children.length > 0) logContainer.removeChild(logContainer.firstChild);
+        addLog("Logs limpos pelo usuário.", 'info');
+    }
+    
+    // ==================== ATUALIZAR UI COMPLETA ====================
+    function updateAllUI() {
+        // CPU e temperatura
+        cpuTempSpan.innerText = Math.floor(system.cpu.temp);
+        const tempPercent = Math.min(100, (system.cpu.temp / 90) * 100);
+        tempBar.style.width = `${tempPercent}%`;
+        cpuUsageSpan.innerText = Math.floor(system.cpu.usage);
+        cpuUsageBar.style.width = `${system.cpu.usage}%`;
+        fanSpan.innerText = system.cpu.fan;
+        
+        // Status térmico
+        if (system.cpu.temp >= 75) {
+            tempStatusSpan.innerHTML = "🔥 SUPERAQUEcido!";
+            tempStatusSpan.style.background = "#fee2e2";
+            tempStatusSpan.style.color = "#b91c1c";
+        } else if (system.cpu.temp >= 60) {
+            tempStatusSpan.innerHTML = "⚠️ Aquecido - Atenção";
+            tempStatusSpan.style.background = "#fff3e0";
+            tempStatusSpan.style.color = "#c2410c";
+        } else {
+            tempStatusSpan.innerHTML = "🌿 Temperatura normal";
+            tempStatusSpan.style.background = "#dff0e5";
+            tempStatusSpan.style.color = "#0a5c2e";
+        }
+        
+        // Rede
+        netDownSpan.innerText = system.network.downMbps;
+        netUpSpan.innerText = system.network.upMbps;
+        pingSpan.innerText = system.network.ping;
+        if (system.network.connected) {
+            internetStatusSpan.innerHTML = "✅ Conectado";
+            internetStatusSpan.style.background = "#dff0e5";
+            internetStatusSpan.style.color = "#0a5c2e";
+            networkDetailSpan.innerHTML = `🌍 IP: ${system.network.ip} | DNS ativo`;
+        } else {
+            internetStatusSpan.innerHTML = "❌ Sem Internet";
+            internetStatusSpan.style.background = "#fee2e2";
+            internetStatusSpan.style.color = "#b91c1c";
+            networkDetailSpan.innerHTML = "⚠️ Sem conexão de rede detectada!";
+        }
+        
+        // Disco
+        diskUsedSpan.innerText = system.disk.used;
+        diskFreeSpan.innerText = system.disk.free;
+        const diskPercent = (system.disk.used / system.disk.total) * 100;
+        diskBar.style.width = `${diskPercent}%`;
+        if (system.disk.free <= 40) {
+            diskHealthSpan.innerHTML = "⚠️ Pouco espaço!";
+            diskHealthSpan.style.background = "#fee2e2";
+            diskHealthSpan.style.color = "#b91c1c";
+        } else if (system.disk.free <= 100) {
+            diskHealthSpan.innerHTML = "🟡 Moderado";
+            diskHealthSpan.style.background = "#fff3e0";
+            diskHealthSpan.style.color = "#c2410c";
+        } else {
+            diskHealthSpan.innerHTML = "✅ Saudável";
+            diskHealthSpan.style.background = "#dff0e5";
+            diskHealthSpan.style.color = "#0a5c2e";
+        }
+    }
+    
+    // ==================== SIMULAÇÃO EM TEMPO REAL ====================
+    function startRealTimeMonitoring() {
+        setInterval(() => {
+            // Variação realista de temperatura e uso
+            let deltaTemp = (Math.random() - 0.5) * 2.2;
+            let newTemp = system.cpu.temp + deltaTemp;
+            newTemp = Math.min(88, Math.max(32, newTemp));
+            system.cpu.temp = parseFloat(newTemp.toFixed(1));
+            
+            let deltaUsage = (Math.random() - 0.5) * 8;
+            let newUsage = system.cpu.usage + deltaUsage;
+            newUsage = Math.min(98, Math.max(5, newUsage));
+            system.cpu.usage = parseFloat(newUsage.toFixed(1));
+            
+            system.cpu.fan = Math.floor(1500 + (system.cpu.temp - 40) * 35);
+            if (system.cpu.fan < 1200) system.cpu.fan = 1200;
+            if (system.cpu.fan > 5200) system.cpu.fan = 5200;
+            
+            // Simular tráfego de rede variável
+            if (Math.random() < 0.4) {
+                system.network.downMbps = Math.floor(Math.random() * 200) + 20;
+                system.network.upMbps = Math.floor(Math.random() * 80) + 8;
+                system.network.ping = Math.floor(Math.random() * 45) + 6;
+            } else {
+                system.network.downMbps = Math.max(5, system.network.downMbps - (Math.random() * 12));
+                system.network.upMbps = Math.max(3, system.network.upMbps - (Math.random() * 6));
+                system.network.downMbps = Math.floor(system.network.downMbps);
+                system.network.upMbps = Math.floor(system.network.upMbps);
+            }
+            
+            // Simular falha de internet raramente (apenas para demonstração, mas mantemos conectividade)
+            if (Math.random() < 0.02) {
+                system.network.connected = !system.network.connected;
+                addLog(system.network.connected ? "Rede restaurada! Conexão estabelecida." : "🚨 Queda de internet detectada! Verifique o modem.", 'warning');
+            }
+            
+            updateAllUI();
+            
+            // Alertas passivos de superaquecimento
+            if (system.cpu.temp >= 78 && Math.random() < 0.2) {
+                addLog(`⚠️ ALERTA TÉRMICO: CPU atingiu ${system.cpu.temp}°C! Verifique ventilação.`, 'danger');
+            } else if (system.cpu.temp >= 65 && Math.random() < 0.1) {
+                addLog(`🌡️ Temperatura elevada: ${system.cpu.temp}°C. Considere limpeza do cooler.`, 'warning');
+            }
+        }, 4000);
+    }
+    
+    // ==================== FUNÇÕES DOS BOTÕES (Diagnósticos) ====================
+    function checkOverheating() {
+        addLog(`Verificando temperatura da CPU: ${system.cpu.temp}°C.`, 'info');
+        if (system.cpu.temp >= 70) {
+            addLog("🚨 SUPERAQUEcIMENTO DETECTADO! Risco de throttling. Feche programas pesados.", 'danger');
+            alert(`🔥 Atenção! CPU está a ${system.cpu.temp}°C. O computador pode reduzir desempenho. Limpe o cooler ou melhore ventilação.`);
+        } else if (system.cpu.temp >= 60) {
+            addLog(`⚠️ Temperatura elevada (${system.cpu.temp}°C). Monitore o sistema.`, 'warning');
+            alert(`🌡️ Temperatura em nível moderado: ${system.cpu.temp}°C. Verifique fluxo de ar.`);
+        } else {
+            addLog(`✅ Temperatura ideal (${system.cpu.temp}°C). Sistema refrigerado adequadamente.`, 'success');
+            alert(`✅ Temperatura normal: ${system.cpu.temp}°C. Tudo dentro dos limites.`);
+        }
+    }
+    
+    function testInternetConnection() {
+        addLog("Iniciando teste de conectividade com a internet...", 'info');
+        setTimeout(() => {
+            const isOnline = system.network.connected;
+            if (isOnline) {
+                const speedDown = system.network.downMbps;
+                const latency = system.network.ping;
+                addLog(`✅ Internet ativa! Download: ${speedDown} Mbps | Ping: ${latency} ms`, 'success');
+                alert(`🌐 Conexão estável!\n⬇️ Download: ${speedDown} Mbps\n⏱️ Latência: ${latency} ms\n✅ Navegação funcional.`);
+            } else {
+                addLog("❌ Falha na conexão com a internet. Verifique roteador ou cabo de rede.", 'danger');
+                alert("❌ Sem acesso à internet! Verifique o modem/Wi-Fi e reinicie o roteador se necessário.");
+            }
+        }, 20);
+    }
+    
+    function cleanRAMCache() {
+        addLog("Liberando cache de memória RAM e buffers do sistema...", 'info');
+        setTimeout(() => {
+            addLog("✅ Cache de sistema liberado! A RAM agora está mais disponível para aplicações.", 'success');
+            alert("🧹 Limpeza de cache concluída! A memória RAM foi otimizada.");
+        }, 30);
+    }
+    
+    function optimizeSystem() {
+        addLog("Executando otimização de desempenho: desfragmentação de processos e ajuste de prioridades.", 'info');
+        setTimeout(() => {
+            let oldUsage = system.cpu.usage;
+            let reduction = Math.min(15, system.cpu.usage * 0.2);
+            system.cpu.usage = Math.max(8, system.cpu.usage - reduction);
+            // Reduz temperatura levemente
+            system.cpu.temp = Math.max(35, system.cpu.temp - 1.5);
+            updateAllUI();
+            addLog(`⚡ Otimização aplicada! Carga da CPU reduziu de ${oldUsage.toFixed(1)}% para ${system.cpu.usage.toFixed(1)}%.`, 'success');
+            alert("✅ Sistema otimizado! Desempenho melhorado e latência reduzida.");
+        }, 60);
+    }
+    
+    function fullDiagnostic() {
+        addLog("🔬 Iniciando diagnóstico completo do hardware (CPU, Rede, Disco)...", 'info');
+        setTimeout(() => {
+            const tempStatusText = system.cpu.temp >= 70 ? "Crítico" : (system.cpu.temp >= 60 ? "Atenção" : "Normal");
+            const netStatus = system.network.connected ? "Conectado" : "Desconectado";
+            const diskStatus = system.disk.free <= 40 ? "Pouco espaço" : (system.disk.free <= 100 ? "Moderado" : "Saudável");
+            const report = `
+📋 DIAGNÓSTICO COMPLETO
+━━━━━━━━━━━━━━━━━━━━━━
+🌡️ CPU: ${system.cpu.temp}°C (${tempStatusText}) | Uso: ${system.cpu.usage}%
+🌀 Ventoinha: ${system.cpu.fan} RPM
+🌐 Rede: ${netStatus} | Ping: ${system.network.ping}ms | Banda: ${system.network.downMbps} Mbps
+💾 Disco: ${system.disk.used}GB usado / ${system.disk.free}GB livre (${diskStatus})
+━━━━━━━━━━━━━━━━━━━━━━
+Recomendação: ${system.cpu.temp >= 70 ? "Limpeza física do cooler necessária." : (system.disk.free <= 40 ? "Libere espaço em disco." : "Sistema saudável.")}
+            `;
+            addLog("Diagnóstico completo gerado.", 'success');
+            alert(report);
+        }, 50);
+    }
+    
+    // ==================== BOTÃO EXTRA: SIMULAR FALHA DE INTERNET (para demonstração) ====================
+    function injectExtraButtons() {
+        const buttonGroup = document.querySelector('.card:nth-of-type(4) .button-group');
+        if (buttonGroup) {
+            const toggleNetBtn = document.createElement('button');
+            toggleNetBtn.innerText = '🔄 Simular Queda de Internet';
+            toggleNetBtn.className = 'action-btn';
+            toggleNetBtn.style.background = "#6c757d";
+            toggleNetBtn.style.color = "white";
+            toggleNetBtn.onclick = () => {
+                system.network.connected = !system.network.connected;
+                updateAllUI();
+                addLog(system.network.connected ? "Internet restaurada manualmente." : "🔌 Internet desconectada (simulação).", 'warning');
+                alert(`🌐 Conexão agora está: ${system.network.connected ? "ATIVA" : "DESCONECTADA (simulação)"}`);
+            };
+            buttonGroup.appendChild(toggleNetBtn);
+        }
+    }
+    
+    // ==================== EVENTOS E INICIALIZAÇÃO ====================
+    function bindEvents() {
+        document.getElementById('btnCheckTemp').addEventListener('click', checkOverheating);
+        document.getElementById('btnTestInternet').addEventListener('click', testInternetConnection);
+        document.getElementById('btnCleanMem').addEventListener('click', cleanRAMCache);
+        document.getElementById('btnOptimize').addEventListener('click', optimizeSystem);
+        document.getElementById('btnFullDiagnostic').addEventListener('click', fullDiagnostic);
+        document.getElementById('btnClearLog').addEventListener('click', clearLogs);
+    }
+    
+    function init() {
+        bindEvents();
+        injectExtraButtons();
+        updateAllUI();
+        addLog("Monitor completo ativo: sensores de temperatura, rede e disco.", 'success');
+        addLog("Funcionalidades: diagnóstico de superaquecimento e conectividade.", 'info');
+        startRealTimeMonitoring();
+    }
+    
+    init();
+</script>
+</body>
+</html>
